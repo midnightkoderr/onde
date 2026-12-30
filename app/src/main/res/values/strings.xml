@@ -22,4 +22,97 @@
     <string name="scan_title">Nearby access points (%1$d)</string>
     <string name="scan_throttled">Android allows only 4 scans every 2 minutes. For faster updates, turn off \"Wi-Fi scan throttling\" in Developer options.</string>
     <string name="scan_refused">Android refused the last scan, so this list may be out of date.</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_create">Create</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_done">Done</string>
+    <string name="action_more">More options</string>
+    <string name="action_ok">OK</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_save">Save</string>
+    <string name="action_undo">Undo</string>
+
+    <string name="unit_meters">Meters</string>
+    <string name="unit_feet">Feet</string>
+
+    <string name="projects_empty">Import a floor plan or sketch your rooms. Then walk around and tap where you are to map the signal.</string>
+    <string name="projects_import">Import plan</string>
+    <string name="projects_sketch">Sketch rooms</string>
+    <string name="projects_live">Live Wi-Fi readings</string>
+    <plurals name="projects_pins">
+        <item quantity="one">%1$d pin</item>
+        <item quantity="other">%1$d pins</item>
+    </plurals>
+    <string name="project_name">Name</string>
+    <string name="project_default_name">Floor plan</string>
+    <string name="project_import_title">Import floor plan</string>
+    <string name="project_page">Page (1 to %1$d)</string>
+    <string name="project_sketch_title">New sketch</string>
+    <string name="project_sketch_hint">Size of the whole area. One grid square is 0.5 m.</string>
+    <string name="project_width">Width</string>
+    <string name="project_length">Length</string>
+    <string name="project_delete_title">Delete %1$s?</string>
+    <string name="project_delete_message">This also deletes its floor plan and all pins.</string>
+    <string name="import_failed">This file could not be read. Try a PNG, JPG or PDF without a password.</string>
+    <string name="save_failed">Could not save. Check the free storage space.</string>
+
+    <string name="survey_hint">Tap where you are standing</string>
+    <string name="survey_no_connection">Connect to Wi-Fi to drop a pin</string>
+    <string name="survey_plan_failed">The floor plan could not be loaded</string>
+    <string name="survey_layers">Heatmap settings</string>
+    <string name="survey_calibrate">Set the scale</string>
+    <string name="survey_edit_sketch">Edit sketch</string>
+    <string name="survey_reset_view">Fit to screen</string>
+    <string name="survey_step_assist_on">Turn on step assist</string>
+    <string name="survey_step_assist_off">Turn off step assist</string>
+    <string name="survey_step_assist_hint">Step assist: tap where you are, walk a few steps, then tap again</string>
+    <string name="survey_step_assist_denied">Step assist needs the physical activity permission. You can allow it in the app settings.</string>
+    <string name="survey_throttled">Slow scans</string>
+    <string name="survey_throttled_title">Wi-Fi scans are limited</string>
+
+    <string name="hud_link_speed">%1$d Mbps</string>
+
+    <string name="mode_signal">Signal</string>
+    <string name="mode_link_speed">Link speed</string>
+    <string name="mode_roaming">Roaming</string>
+    <string name="mode_interference">Interference</string>
+    <string name="scale_dbm">%1$.0f dBm</string>
+    <string name="scale_mbps">%1$.0f Mbps</string>
+    <string name="scale_percent">%1$.0f%%</string>
+
+    <string name="layers_colors">Colors</string>
+    <string name="ramp_classic">Classic</string>
+    <string name="ramp_viridis">Viridis</string>
+    <string name="ramp_inferno">Inferno</string>
+    <string name="layers_opacity">Opacity: %1$d%%</string>
+    <string name="layers_radius">Pin reach: %1$.0f m</string>
+    <string name="layers_radius_needs_scale">Set the scale to choose how far a pin reaches.</string>
+    <string name="layers_contours">Contour lines at −50, −65 and −75 dBm</string>
+    <string name="layers_access_point">Access point</string>
+    <string name="layers_all_access_points">All</string>
+    <string name="layers_coverage">Coverage</string>
+    <string name="stats_covered">Mapped area: %1$.0f m²</string>
+    <string name="stats_dead_zone">Dead zones below −75 dBm: %1$.0f m²</string>
+    <string name="stats_drop">Signal drop: %1$.1f dB per meter</string>
+
+    <string name="pin_hint">Hold a pin and drag to move it.</string>
+    <string name="pin_nearby">Access points in range: %1$d</string>
+
+    <string name="calibrate_hint">Draw a line along something you know the length of</string>
+    <string name="calibrate_set">Set length</string>
+    <string name="calibrate_title">Length of the line</string>
+    <string name="calibrate_length">Length</string>
+
+    <string name="sketch_room">Room</string>
+    <string name="sketch_wall">Wall</string>
+    <string name="sketch_door">Door</string>
+    <string name="sketch_router">Router</string>
+    <string name="sketch_erase">Erase</string>
+    <string name="sketch_drag_hint">Drag to draw. Use two fingers to move and zoom.</string>
+    <string name="sketch_router_hint">Tap to place a router</string>
+    <string name="sketch_erase_hint">Tap a wall, door or router to remove it</string>
+    <string name="sketch_room_size">%1$.1f × %2$.1f m</string>
+    <string name="sketch_length">%1$.1f m</string>
 </resources>

@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,24 +24,32 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.onde.R
+import com.onde.ui.common.BackButton
+import com.onde.ui.common.SecondaryText
+import com.onde.ui.common.radioSummary
 import com.onde.wifi.AccessPoint
-import com.onde.wifi.WifiBand
 import com.onde.wifi.WifiConnection
 import com.onde.wifi.WifiScan
-import com.onde.wifi.WifiStandard
 import com.onde.wifi.WifiTelemetryRepository
-import com.onde.wifi.channelOf
 import com.onde.wifi.signalQuality
 
-/** Raw live readings, for checking the Wi-Fi engine on a real device. */
+/** Live readings of the connection and everything in range. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TelemetryScreen(repository: WifiTelemetryRepository) {
+fun TelemetryScreen(repository: WifiTelemetryRepository, onBack: () -> Unit) {
     val telemetry by repository.telemetry.collectAsStateWithLifecycle()
     LifecycleResumeEffect(repository) {
         repository.refreshAccess()
         onPauseOrDispose { }
     }
-    Scaffold { insets ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.projects_live)) },
+                navigationIcon = { BackButton(onBack) },
+            )
+        },
+    ) { insets ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(insets),
             contentPadding = PaddingValues(16.dp),
@@ -100,20 +110,3 @@ private fun AccessPointRow(accessPoint: AccessPoint) {
         HorizontalDivider(Modifier.padding(top = 8.dp))
     }
 }
-
-@Composable
-private fun SecondaryText(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun radioSummary(frequencyMhz: Int, widthMhz: Int?, standard: WifiStandard): String = listOfNotNull(
-    WifiBand.of(frequencyMhz)?.label,
-    channelOf(frequencyMhz)?.let { stringResource(R.string.radio_channel, it) },
-    widthMhz?.let { stringResource(R.string.radio_width, it) },
-    standard.label(frequencyMhz),
-).joinToString(" · ")

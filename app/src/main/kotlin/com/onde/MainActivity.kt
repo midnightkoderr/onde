@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.onde.ui.telemetry.TelemetryScreen
+import com.onde.ui.OndeApp
 import com.onde.ui.theme.OndeTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         val app = application as OndeApplication
         setContent {
             OndeTheme {
-                TelemetryScreen(app.wifiTelemetry)
+                OndeApp(app)
             }
         }
     }
