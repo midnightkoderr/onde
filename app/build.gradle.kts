@@ -67,4 +67,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
+    // Android's own org.json only works on a device
+    testImplementation(libs.json)
 }
