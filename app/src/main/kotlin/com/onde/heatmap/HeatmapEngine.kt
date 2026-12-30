@@ -39,6 +39,10 @@ class HeatmapLayer(
     val zones: List<RoamingZone>,
     /** Empty in every mode but signal. */
     val contours: List<Contour>,
+    /** Share of the plan within reach of a pin. */
+    val coveredShare: Float,
+    /** Share of the plan measured or estimated below the dead zone level. Null in every mode but signal. */
+    val deadZoneShare: Float?,
 )
 
 /**
@@ -95,6 +99,8 @@ class HeatmapEngine(private val resolution: Int = DEFAULT_RESOLUTION) {
             scale = null,
             zones = bssids.mapIndexed { zone, bssid -> RoamingZone(bssid, zoneColor(zone)) },
             contours = emptyList(),
+            coveredShare = field.shareOf { field.zones[it] >= 0 },
+            deadZoneShare = null,
         )
     }
 
@@ -118,6 +124,13 @@ class HeatmapEngine(private val resolution: Int = DEFAULT_RESOLUTION) {
                 CONTOUR_LEVELS_DBM.map { field.contour(it) }
             } else {
                 emptyList()
+            },
+            coveredShare = field.shareOf { !field.values[it].isNaN() },
+            deadZoneShare = if (settings.mode == HeatmapMode.SIGNAL) {
+                // Cells without a value are never below the level
+                field.shareOf { field.values[it] < CONTOUR_LEVELS_DBM.last() }
+            } else {
+                null
             },
         )
     }
@@ -150,6 +163,9 @@ private fun scaleFor(mode: HeatmapMode, samples: List<Sample>): ValueScale = whe
     // Link speeds differ too much between devices for a fixed scale: use the next full 100 Mbps
     else -> ValueScale(worst = 0f, best = ceil((samples.maxOfOrNull { it.value } ?: 1f) / 100f) * 100f)
 }
+
+private inline fun Field.shareOf(isCounted: (cell: Int) -> Boolean): Float =
+    (0 until grid.size).count(isCounted) / grid.size.toFloat()
 
 /** Colors every covered cell. The rest stays transparent. */
 private inline fun Field.paint(colorOf: (cell: Int) -> Int): IntArray {

@@ -97,4 +97,13 @@ class HeatmapEngineTest {
         val layer = compute(HeatmapSettings(mode = HeatmapMode.INTERFERENCE))
         assertTrue(layer.pixels.all { it == 0 })
     }
+
+    @Test
+    fun `shares count covered and dead cells`() {
+        // Each pin keeps its own value, because the other one is out of range
+        val layer = compute(HeatmapSettings(radiusMeters = 1f))
+        assertEquals(2 / 200f, layer.coveredShare, 1e-6f)
+        assertEquals(1 / 200f, layer.deadZoneShare!!, 1e-6f)
+        assertNull(compute(HeatmapSettings(mode = HeatmapMode.ROAMING)).deadZoneShare)
+    }
 }
