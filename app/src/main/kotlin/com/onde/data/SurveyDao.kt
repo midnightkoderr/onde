@@ -13,6 +13,7 @@ interface SurveyDao {
     @Query("SELECT * FROM survey_points WHERE projectId = :projectId ORDER BY recordedAt")
     fun observePoints(projectId: Long): Flow<List<SurveyPointWithNearby>>
 
+    /** A deleted point can be inserted again. It keeps its id. */
     @Transaction
     suspend fun insert(point: SurveyPoint, nearby: List<AccessPoint>): Long {
         val pointId = insertPoint(point)

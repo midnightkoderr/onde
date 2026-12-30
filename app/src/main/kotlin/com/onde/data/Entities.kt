@@ -14,13 +14,15 @@ data class Project(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val createdAt: Long,
-    /** Name of the floor plan image in the app's internal storage. */
+    /** Name of the floor plan image or sketch in the app's internal storage. */
     val planFile: String?,
     val planWidthPx: Int,
     val planHeightPx: Int,
     /** Null until the scale is calibrated. */
     val metersPerPixel: Float?,
 )
+
+data class ProjectSummary(@Embedded val project: Project, val pinCount: Int)
 
 /** One survey pin. [x] and [y] go from 0 to 1 across the floor plan. */
 @Entity(
