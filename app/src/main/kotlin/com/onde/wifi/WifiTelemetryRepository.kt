@@ -57,6 +57,13 @@ class WifiTelemetryRepository(context: Context, scope: CoroutineScope) {
     private val connectivityManager = this.context.getSystemService(ConnectivityManager::class.java)
     private val locationManager = this.context.getSystemService(LocationManager::class.java)
 
+    /** The bands this phone can scan. */
+    val bands: List<WifiBand> = listOfNotNull(
+        WifiBand.GHZ_2_4,
+        WifiBand.GHZ_5.takeIf { wifiManager.is5GHzBandSupported },
+        WifiBand.GHZ_6.takeIf { wifiManager.is6GHzBandSupported },
+    )
+
     private val accessRefreshes = MutableStateFlow(0)
 
     /** Kept across collections, so that reopening the app doesn't use up the scan limit. */

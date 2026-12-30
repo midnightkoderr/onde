@@ -16,6 +16,14 @@ class WifiBandTest {
     }
 
     @Test
+    fun `frequencies lead back to their channel`() {
+        for (frequency in listOf(2412, 2472, 2484, 5180, 5825, 5935, 5955, 7115)) {
+            val band = WifiBand.of(frequency)!!
+            assertEquals(frequency, band.frequencyOf(channelOf(frequency)!!))
+        }
+    }
+
+    @Test
     fun `bands split at their edges`() {
         assertEquals(WifiBand.GHZ_2_4, WifiBand.of(2484))
         assertEquals(WifiBand.GHZ_5, WifiBand.of(5885))

@@ -6,6 +6,13 @@ enum class WifiBand(val label: String) {
     GHZ_6("6 GHz"),
     ;
 
+    /** Middle of a 20 MHz [channel] of this band. */
+    fun frequencyOf(channel: Int): Int = when (this) {
+        GHZ_2_4 -> if (channel == 14) 2484 else 2407 + 5 * channel
+        GHZ_5 -> 5000 + 5 * channel
+        GHZ_6 -> if (channel == 2) 5935 else 5950 + 5 * channel
+    }
+
     companion object {
         fun of(frequencyMhz: Int): WifiBand? = when (frequencyMhz) {
             in 2400..2500 -> GHZ_2_4

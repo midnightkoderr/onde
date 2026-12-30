@@ -3,9 +3,8 @@ package com.onde.heatmap
 import com.onde.data.SurveyPointWithNearby
 import com.onde.wifi.AccessPoint
 import com.onde.wifi.WifiConnection
-import com.onde.wifi.signalQuality
-import kotlin.math.max
-import kotlin.math.min
+import com.onde.wifi.crowding
+import com.onde.wifi.withoutRadioOf
 
 enum class HeatmapMode {
     /** RSSI in dBm. */
@@ -44,38 +43,15 @@ internal fun SurveyPointWithNearby.valueFor(mode: HeatmapMode, bssid: String?): 
 }
 
 /**
- * From 0 (channel to itself) to 100 (crowded). Each foreign access point takes a share of the channel
- * that grows with its signal and with how much of the channel it overlaps. Null without scan results
- * or a known BSSID, because the phone's own access point can't be told apart then.
+ * How crowded the connection's channel is, see [crowding]. Null without scan results or a known
+ * BSSID, because the phone's own access point can't be told apart then.
  */
 internal fun interferenceScore(connection: WifiConnection, nearby: List<AccessPoint>): Float? {
-    val bssid = connection.bssid ?: return null
-    if (nearby.isEmpty()) return null
-    val own = nearby.find { it.bssid == bssid }
-    val width = own?.channelWidthMhz ?: 20
-    val center = own?.centerFrequencyMhz ?: connection.frequencyMhz
-
-    var free = 1f
-    for (other in nearby) {
-        if (isSameRadio(connection, bssid, other)) continue
-        val overlap = overlapMhz(center, width, other.centerFrequencyMhz, other.channelWidthMhz)
-        free *= 1 - overlap / width * signalQuality(other.rssiDbm) / 100f
-    }
-    return 100 * (1 - free)
+    if (connection.bssid == null || nearby.isEmpty()) return null
+    val own = nearby.find { it.bssid == connection.bssid }
+    return crowding(
+        centerFrequencyMhz = own?.centerFrequencyMhz ?: connection.frequencyMhz,
+        widthMhz = own?.channelWidthMhz ?: 20,
+        others = nearby.withoutRadioOf(connection),
+    )
 }
-
-private fun overlapMhz(centerA: Int, widthA: Int, centerB: Int, widthB: Int): Float {
-    val low = max(centerA - widthA / 2f, centerB - widthB / 2f)
-    val high = min(centerA + widthA / 2f, centerB + widthB / 2f)
-    return max(high - low, 0f)
-}
-
-/**
- * Routers send several networks, such as a guest one, from one radio. Their BSSIDs usually differ
- * only in the first or last byte, and they don't compete with each other.
- */
-private fun isSameRadio(connection: WifiConnection, bssid: String, other: AccessPoint): Boolean =
-    other.bssid == bssid ||
-        (other.frequencyMhz == connection.frequencyMhz && other.bssid.middleBytes() == bssid.middleBytes())
-
-private fun String.middleBytes() = substringAfter(':').substringBeforeLast(':')
