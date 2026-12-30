@@ -23,6 +23,13 @@
     <string name="scan_throttled">Android allows only 4 scans every 2 minutes. For faster updates, turn off \"Wi-Fi scan throttling\" in Developer options.</string>
     <string name="scan_refused">Android refused the last scan, so this list may be out of date.</string>
 
+    <string name="tab_nearby">Nearby</string>
+    <string name="tab_channels">Channels</string>
+    <string name="channels_graph">Channel graph for %1$s with %2$d access points</string>
+    <string name="channels_best">Best channel for your router</string>
+    <string name="channels_crowding">%1$.0f%% crowded · %2$d MHz wide</string>
+    <string name="channels_radar">This channel is shared with radar. Some routers don\'t offer it, or leave it now and then.</string>
+
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_create">Create</string>

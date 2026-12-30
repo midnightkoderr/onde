@@ -13,11 +13,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,6 +35,7 @@ import com.onde.ui.common.radioSummary
 import com.onde.wifi.AccessPoint
 import com.onde.wifi.WifiConnection
 import com.onde.wifi.WifiScan
+import com.onde.wifi.WifiTelemetry
 import com.onde.wifi.WifiTelemetryRepository
 import com.onde.wifi.signalQuality
 
@@ -42,6 +48,7 @@ fun TelemetryScreen(repository: WifiTelemetryRepository, onBack: () -> Unit) {
         repository.refreshAccess()
         onPauseOrDispose { }
     }
+    var isChannelsOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -50,17 +57,40 @@ fun TelemetryScreen(repository: WifiTelemetryRepository, onBack: () -> Unit) {
             )
         },
     ) { insets ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(insets),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item { WifiAccessCard(telemetry.access, onAccessChanged = repository::refreshAccess) }
-            item { ConnectionCard(telemetry.connection) }
-            if (telemetry.access.canScan) {
-                item { ScanHeader(telemetry.scan) }
-                items(telemetry.scan.accessPoints) { AccessPointRow(it) }
+        Column(Modifier.fillMaxSize().padding(insets)) {
+            PrimaryTabRow(selectedTabIndex = if (isChannelsOpen) 1 else 0) {
+                Tab(
+                    selected = !isChannelsOpen,
+                    onClick = { isChannelsOpen = false },
+                    text = { Text(stringResource(R.string.tab_nearby)) },
+                )
+                Tab(
+                    selected = isChannelsOpen,
+                    onClick = { isChannelsOpen = true },
+                    text = { Text(stringResource(R.string.tab_channels)) },
+                )
             }
+            if (isChannelsOpen) {
+                ChannelsTab(telemetry, repository.bands, onAccessChanged = repository::refreshAccess)
+            } else {
+                NearbyTab(telemetry, onAccessChanged = repository::refreshAccess)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NearbyTab(telemetry: WifiTelemetry, onAccessChanged: () -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { WifiAccessCard(telemetry.access, onAccessChanged) }
+        item { ConnectionCard(telemetry.connection) }
+        if (telemetry.access.canScan) {
+            item { ScanHeader(telemetry.scan) }
+            items(telemetry.scan.accessPoints) { AccessPointRow(it) }
         }
     }
 }
@@ -93,9 +123,15 @@ private fun ScanHeader(scan: WifiScan) {
             stringResource(R.string.scan_title, scan.accessPoints.size),
             style = MaterialTheme.typography.titleMedium,
         )
-        if (scan.isThrottled) SecondaryText(stringResource(R.string.scan_throttled))
-        if (scan.wasLastRequestRefused) SecondaryText(stringResource(R.string.scan_refused))
+        ScanNotes(scan)
     }
+}
+
+/** Explains why the scan results may be old. */
+@Composable
+internal fun ScanNotes(scan: WifiScan) {
+    if (scan.isThrottled) SecondaryText(stringResource(R.string.scan_throttled))
+    if (scan.wasLastRequestRefused) SecondaryText(stringResource(R.string.scan_refused))
 }
 
 @Composable
