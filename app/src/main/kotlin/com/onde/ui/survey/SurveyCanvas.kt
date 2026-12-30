@@ -74,7 +74,7 @@ fun SurveyCanvas(
     }
     val size = state.planSize
     val contours = remember(heatmap, size) {
-        heatmap?.layer?.contours.orEmpty().map { it.level to it.toPlan(size) }
+        heatmap?.contoursOn(size).orEmpty()
     }
 
     val gestures = object : CanvasGestures {
@@ -112,19 +112,7 @@ fun SurveyCanvas(
     }
 
     PlanCanvas(state, gestures, modifier) { view ->
-        onPlan(view) {
-            if (plan is FloorPlan.Image) drawImage(plan.bitmap, dstSize = size.toIntSize())
-            if (heatmap != null) {
-                drawImage(
-                    image = heatmap.bitmap,
-                    dstSize = size.toIntSize(),
-                    alpha = display.opacity,
-                    filterQuality = FilterQuality.Low,
-                )
-            }
-            if (plan is FloorPlan.Drawing) drawSketch(plan.sketch)
-            if (display.hasContours) contours.forEach { (level, lines) -> drawContour(level, lines, view.scale) }
-        }
+        drawSurvey(view, size, plan, heatmap, contours, display)
         for ((point) in points) {
             val moved = dragged?.takeIf { it.point.id == point.id }
             drawPin(
@@ -135,6 +123,34 @@ fun SurveyCanvas(
         }
         guide.value?.let { drawGuide(it, view, accent) }
     }
+}
+
+/** Lines of one contour level, as pairs of ends in plan pixels. */
+internal class PlanContour(val level: Float, val lines: List<Offset>)
+
+internal fun HeatmapImage.contoursOn(plan: Size): List<PlanContour> =
+    layer.contours.map { PlanContour(it.level, it.toPlan(plan)) }
+
+/** Draws the floor plan with its heatmap, without pins. [size] is the size of the plan in plan pixels. */
+internal fun DrawScope.drawSurvey(
+    view: Viewport,
+    size: Size,
+    plan: FloorPlan?,
+    heatmap: HeatmapImage?,
+    contours: List<PlanContour>,
+    display: DisplaySettings,
+) = onPlan(view) {
+    if (plan is FloorPlan.Image) drawImage(plan.bitmap, dstSize = size.toIntSize())
+    if (heatmap != null) {
+        drawImage(
+            image = heatmap.bitmap,
+            dstSize = size.toIntSize(),
+            alpha = display.opacity,
+            filterQuality = FilterQuality.Low,
+        )
+    }
+    if (plan is FloorPlan.Drawing) drawSketch(plan.sketch)
+    if (display.hasContours) contours.forEach { drawContour(it.level, it.lines, view.scale) }
 }
 
 /** Lets the user draw a line and adjust its ends. */
@@ -190,9 +206,9 @@ private operator fun Size.contains(position: Offset) = position.x in 0f..width &
 
 private fun Size.toIntSize() = IntSize(width.toInt(), height.toInt())
 
-private fun SurveyPoint.on(plan: Size) = Offset(x * plan.width, y * plan.height)
+internal fun SurveyPoint.on(plan: Size) = Offset(x * plan.width, y * plan.height)
 
-private fun pinColor(point: SurveyPoint, ramp: ColorRamp) =
+internal fun pinColor(point: SurveyPoint, ramp: ColorRamp) =
     Color(ramp.colorAt(ValueScale.SIGNAL_DBM.fraction(point.connection.rssiDbm.toFloat())))
 
 /** Pairs of line ends in plan pixels. */
@@ -205,7 +221,7 @@ private fun DrawScope.drawContour(level: Float, lines: List<Offset>, scale: Floa
     drawPoints(lines, PointMode.Lines, color, 1.5.dp.toPx() / scale, StrokeCap.Round)
 }
 
-private fun DrawScope.drawPin(center: Offset, color: Color, isLarge: Boolean) {
+internal fun DrawScope.drawPin(center: Offset, color: Color, isLarge: Boolean) {
     val radius = (if (isLarge) 14.dp else 7.dp).toPx()
     drawCircle(Color.Black, radius + 3.dp.toPx(), center)
     drawCircle(Color.White, radius + 1.5.dp.toPx(), center)

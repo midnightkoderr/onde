@@ -1,5 +1,6 @@
 package com.onde.ui.survey
 
+import android.content.res.Resources
 import android.text.format.DateUtils
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -168,12 +171,44 @@ fun LayersSheet(
 
 @Composable
 private fun Coverage(project: Project, heatmap: HeatmapImage) {
-    val metersPerPixel = project.metersPerPixel ?: return
-    val area = project.planWidthPx * metersPerPixel * project.planHeightPx * metersPerPixel
     SheetTitle(stringResource(R.string.layers_coverage))
-    SecondaryText(stringResource(R.string.stats_covered, heatmap.layer.coveredShare * area))
-    heatmap.layer.deadZoneShare?.let { SecondaryText(stringResource(R.string.stats_dead_zone, it * area)) }
-    heatmap.dropPerMeter?.let { SecondaryText(stringResource(R.string.stats_drop, it)) }
+    coverageStats(LocalResources.current, project, heatmap).forEach { SecondaryText(it) }
+}
+
+/** Areas in square meters, or as a share of the floor plan while it has no scale. */
+internal fun coverageStats(resources: Resources, project: Project, heatmap: HeatmapImage): List<String> {
+    val layer = heatmap.layer
+    val metersPerPixel = project.metersPerPixel
+        ?: return listOfNotNull(
+            resources.getString(R.string.stats_covered_share, layer.coveredShare * 100),
+            layer.deadZoneShare?.let { resources.getString(R.string.stats_dead_zone_share, it * 100) },
+        )
+    val area = project.planWidthPx * metersPerPixel * project.planHeightPx * metersPerPixel
+    return listOfNotNull(
+        resources.getString(R.string.stats_covered, layer.coveredShare * area),
+        layer.deadZoneShare?.let { resources.getString(R.string.stats_dead_zone, it * area) },
+        heatmap.dropPerMeter?.let { resources.getString(R.string.stats_drop, it) },
+    )
+}
+
+@Composable
+fun ExportSheet(onExport: (ExportFormat) -> Unit, onDismiss: () -> Unit) {
+    Sheet(onDismiss) {
+        SheetTitle(stringResource(R.string.survey_export))
+        for (format in ExportFormat.entries) {
+            val (title, description) = when (format) {
+                ExportFormat.PNG -> R.string.export_png to R.string.export_png_description
+                ExportFormat.CSV -> R.string.export_csv to R.string.export_csv_description
+                ExportFormat.JSON -> R.string.export_json to R.string.export_json_description
+            }
+            OutlinedCard(onClick = { onExport(format) }, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(stringResource(title))
+                    SecondaryText(stringResource(description))
+                }
+            }
+        }
+    }
 }
 
 @Composable

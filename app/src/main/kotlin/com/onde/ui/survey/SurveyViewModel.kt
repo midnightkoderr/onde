@@ -25,6 +25,7 @@ import com.onde.wifi.WifiTelemetryRepository
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,6 +55,15 @@ data class DisplaySettings(
 /** A heatmap ready to draw. */
 class HeatmapImage(val layer: HeatmapLayer, val bitmap: ImageBitmap, val dropPerMeter: Float?)
 
+internal suspend fun HeatmapEngine.image(
+    project: Project,
+    points: List<SurveyPointWithNearby>,
+    settings: HeatmapSettings,
+): HeatmapImage {
+    val layer = compute(project, points, settings)
+    return HeatmapImage(layer, layer.toBitmap().asImageBitmap(), signalDropPerMeter(project, points, settings.bssid))
+}
+
 private sealed interface Change {
     data class Added(val id: Long) : Change
 
@@ -68,6 +78,7 @@ class SurveyViewModel(
     private val repository: ProjectRepository,
     private val surveyDao: SurveyDao,
     private val engine: HeatmapEngine,
+    private val exporter: SurveyExporter,
     private val stepSensor: StepSensor,
     private val wifi: WifiTelemetryRepository,
 ) : ViewModel() {
@@ -85,9 +96,7 @@ class SurveyViewModel(
         display.map { it.heatmap }.distinctUntilChanged(),
         ::Triple,
     ).mapLatest { (project, points, settings) ->
-        if (points.isEmpty()) return@mapLatest null
-        val layer = engine.compute(project, points, settings)
-        HeatmapImage(layer, layer.toBitmap().asImageBitmap(), signalDropPerMeter(project, points, settings.bssid))
+        if (points.isEmpty()) null else engine.image(project, points, settings)
     }.flowOn(Dispatchers.Default).state(null)
 
     private val changes = MutableStateFlow(emptyList<Change>())
@@ -95,6 +104,12 @@ class SurveyViewModel(
 
     private val mutableMessage = MutableStateFlow<Int?>(null)
     val message: StateFlow<Int?> = mutableMessage.asStateFlow()
+
+    private var exportJob: Job? = null
+    private val mutableExported = MutableStateFlow<ExportedFile?>(null)
+
+    /** A finished export that still has to be shared. */
+    val exported: StateFlow<ExportedFile?> = mutableExported.asStateFlow()
 
     // Only used on the main thread
     private val reckoning = DeadReckoning()
@@ -173,6 +188,22 @@ class SurveyViewModel(
 
     fun updateHeatmap(change: (HeatmapSettings) -> HeatmapSettings) =
         updateDisplay { it.copy(heatmap = change(it.heatmap)) }
+
+    fun export(format: ExportFormat) {
+        val project = project.value ?: return
+        if (exportJob?.isActive == true) return
+        exportJob = viewModelScope.launch {
+            try {
+                mutableExported.value = exporter.export(format, project, points.value, display.value)
+            } catch (_: IOException) {
+                showMessage(R.string.export_failed)
+            }
+        }
+    }
+
+    fun onShared() {
+        mutableExported.value = null
+    }
 
     fun setStepAssist(isOn: Boolean) {
         mutableStepAssist.value = isOn

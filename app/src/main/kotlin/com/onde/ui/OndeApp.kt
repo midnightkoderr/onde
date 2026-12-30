@@ -73,6 +73,7 @@ fun OndeApp(app: OndeApplication) {
                         repository = app.projects,
                         surveyDao = app.database.surveyDao(),
                         engine = app.heatmapEngine,
+                        exporter = app.exporter,
                         stepSensor = app.stepSensor,
                         wifi = app.wifiTelemetry,
                     )

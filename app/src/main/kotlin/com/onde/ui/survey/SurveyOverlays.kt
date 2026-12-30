@@ -40,13 +40,25 @@ import com.onde.wifi.WifiConnection
 private const val GRADIENT_STOPS = 16
 
 @get:StringRes
-private val HeatmapMode.label: Int
+internal val HeatmapMode.label: Int
     get() = when (this) {
         HeatmapMode.SIGNAL -> R.string.mode_signal
         HeatmapMode.LINK_SPEED -> R.string.mode_link_speed
         HeatmapMode.ROAMING -> R.string.mode_roaming
         HeatmapMode.INTERFERENCE -> R.string.mode_interference
     }
+
+/** Text for a value on the color scale. */
+@get:StringRes
+internal val HeatmapMode.scaleLabel: Int
+    get() = when (this) {
+        HeatmapMode.SIGNAL -> R.string.scale_dbm
+        HeatmapMode.LINK_SPEED -> R.string.scale_mbps
+        HeatmapMode.INTERFERENCE, HeatmapMode.ROAMING -> R.string.scale_percent
+    }
+
+internal fun rampColors(ramp: ColorRamp): List<Color> =
+    List(GRADIENT_STOPS) { Color(ramp.colorAt(it / (GRADIENT_STOPS - 1f))) }
 
 /** Dark enough to read text on, even over a white floor plan. */
 val OverlayColor = Color.Black.copy(alpha = 0.8f)
@@ -125,11 +137,7 @@ fun Legend(layer: HeatmapLayer, settings: DisplaySettings, modifier: Modifier = 
         }
         return
     }
-    val label = when (settings.heatmap.mode) {
-        HeatmapMode.SIGNAL -> R.string.scale_dbm
-        HeatmapMode.LINK_SPEED -> R.string.scale_mbps
-        HeatmapMode.INTERFERENCE, HeatmapMode.ROAMING -> R.string.scale_percent
-    }
+    val label = settings.heatmap.mode.scaleLabel
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LegendText(stringResource(label, scale.worst))
         GradientBar(settings.heatmap.ramp, Modifier.weight(1f))
@@ -139,9 +147,7 @@ fun Legend(layer: HeatmapLayer, settings: DisplaySettings, modifier: Modifier = 
 
 @Composable
 private fun GradientBar(ramp: ColorRamp, modifier: Modifier) {
-    val brush = remember(ramp) {
-        Brush.horizontalGradient(List(GRADIENT_STOPS) { Color(ramp.colorAt(it / (GRADIENT_STOPS - 1f))) })
-    }
+    val brush = remember(ramp) { Brush.horizontalGradient(rampColors(ramp)) }
     Box(modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(brush))
 }
 

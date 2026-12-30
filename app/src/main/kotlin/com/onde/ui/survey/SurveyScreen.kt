@@ -125,6 +125,15 @@ private fun SurveyMode(
     var inspectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isLayersOpen by rememberSaveable { mutableStateOf(false) }
     var isThrottleInfoOpen by rememberSaveable { mutableStateOf(false) }
+    var isExportOpen by rememberSaveable { mutableStateOf(false) }
+    val exported by viewModel.exported.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(exported) {
+        exported?.let {
+            context.share(it)
+            viewModel.onShared()
+        }
+    }
     val snackbars = remember { SnackbarHostState() }
     val messageText = message?.let { stringResource(it) }
     LaunchedEffect(messageText) {
@@ -151,6 +160,7 @@ private fun SurveyMode(
                         onEditSketch = onEditSketch,
                         onCalibrate = onCalibrate,
                         onResetView = viewport::reset,
+                        onExport = if (points.isEmpty()) null else ({ isExportOpen = true }),
                     )
                 },
             )
@@ -223,6 +233,15 @@ private fun SurveyMode(
             onDismiss = { isLayersOpen = false },
         )
     }
+    if (isExportOpen) {
+        ExportSheet(
+            onExport = {
+                viewModel.export(it)
+                isExportOpen = false
+            },
+            onDismiss = { isExportOpen = false },
+        )
+    }
     if (isThrottleInfoOpen) {
         AlertDialog(
             onDismissRequest = { isThrottleInfoOpen = false },
@@ -235,6 +254,7 @@ private fun SurveyMode(
     }
 }
 
+/** [onExport] is null while there is nothing to export. */
 @Composable
 private fun SurveyMenu(
     isSketch: Boolean,
@@ -245,6 +265,7 @@ private fun SurveyMenu(
     onEditSketch: () -> Unit,
     onCalibrate: () -> Unit,
     onResetView: () -> Unit,
+    onExport: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     var isOpen by remember { mutableStateOf(false) }
@@ -265,6 +286,7 @@ private fun SurveyMenu(
         ActionIcon(R.drawable.ic_more, R.string.action_more, { isOpen = true })
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             Item(R.string.survey_reset_view, onResetView)
+            if (onExport != null) Item(R.string.survey_export, onExport)
             // Sketches are drawn to scale
             if (isSketch) {
                 Item(R.string.survey_edit_sketch, onEditSketch)

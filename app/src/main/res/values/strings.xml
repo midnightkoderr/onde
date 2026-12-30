@@ -104,6 +104,18 @@
     <string name="stats_dead_zone">Dead zones below −75 dBm: %1$.0f m²</string>
     <string name="stats_drop">Signal drop: %1$.1f dB per meter</string>
 
+    <string name="stats_covered_share">Mapped area: %1$.0f%% of the plan</string>
+    <string name="stats_dead_zone_share">Dead zones below −75 dBm: %1$.0f%% of the plan</string>
+
+    <string name="survey_export">Export</string>
+    <string name="export_png">Report (PNG)</string>
+    <string name="export_png_description">Floor plan with the heatmap as shown now, legend and summary</string>
+    <string name="export_csv">Pins (CSV)</string>
+    <string name="export_csv_description">One row per pin, for spreadsheets</string>
+    <string name="export_json">All data (JSON)</string>
+    <string name="export_json_description">Pins with every access point in range</string>
+    <string name="export_failed">Could not create the export</string>
+
     <string name="pin_hint">Hold a pin and drag to move it.</string>
     <string name="pin_nearby">Access points in range: %1$d</string>
 
