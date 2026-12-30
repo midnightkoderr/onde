@@ -18,7 +18,6 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -92,7 +91,7 @@ class WifiTelemetryRepository(context: Context, scope: CoroutineScope) {
     private fun readAccess() = WifiAccess(
         hasFineLocation = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED,
-        isLocationOn = LocationManagerCompat.isLocationEnabled(locationManager),
+        isLocationOn = locationManager.isLocationEnabled,
     )
 
     private fun connections(): Flow<WifiConnection?> {
@@ -139,7 +138,7 @@ class WifiTelemetryRepository(context: Context, scope: CoroutineScope) {
         val wasRefused = MutableStateFlow(false)
         launch {
             while (true) {
-                val interval = if (isScanThrottled()) THROTTLED_SCAN_INTERVAL_MS else SCAN_INTERVAL_MS
+                val interval = if (wifiManager.isScanThrottleEnabled) THROTTLED_SCAN_INTERVAL_MS else SCAN_INTERVAL_MS
                 delay(lastScanRequestAt + interval - SystemClock.elapsedRealtime())
                 lastScanRequestAt = SystemClock.elapsedRealtime()
                 @Suppress("DEPRECATION") // There is no replacement
@@ -152,16 +151,10 @@ class WifiTelemetryRepository(context: Context, scope: CoroutineScope) {
         ) { _, refused ->
             WifiScan(
                 accessPoints = wifiManager.scanResults.map { it.toAccessPoint() }.sortedByDescending { it.rssiDbm },
-                isThrottled = isScanThrottled(),
+                isThrottled = wifiManager.isScanThrottleEnabled,
                 wasLastRequestRefused = refused,
             )
         }.collect { send(it) }
-    }
-
-    /** Android 9 always throttles. Android 10 has a switch for it, but apps can't read it. */
-    private fun isScanThrottled(): Boolean = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> wifiManager.isScanThrottleEnabled
-        else -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
     }
 
     private fun broadcasts(action: String): Flow<Unit> = callbackFlow {

@@ -3,7 +3,6 @@ package com.onde.wifi
 import android.net.wifi.ScanResult
 import android.net.wifi.SupplicantState
 import android.net.wifi.WifiInfo
-import android.os.Build
 
 // What Android reports in place of values the app may not see
 private const val HIDDEN_SSID = "<unknown ssid>"
@@ -13,16 +12,15 @@ private const val INVALID_RSSI = -127
 /** Null when the info doesn't describe an established connection. */
 internal fun WifiInfo.toConnection(): WifiConnection? {
     if (supplicantState != SupplicantState.COMPLETED || rssi <= INVALID_RSSI) return null
-    val hasDirectionalSpeeds = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     return WifiConnection(
         ssid = cleanSsid(ssid),
         bssid = bssid?.takeUnless { it == HIDDEN_BSSID },
         rssiDbm = rssi,
         frequencyMhz = frequency,
         channelWidthMhz = null,
-        standard = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) standardOf(wifiStandard) else WifiStandard.UNKNOWN,
-        txMbps = (if (hasDirectionalSpeeds) txLinkSpeedMbps else linkSpeed).takeIf { it > 0 },
-        rxMbps = if (hasDirectionalSpeeds) rxLinkSpeedMbps.takeIf { it > 0 } else null,
+        standard = standardOf(wifiStandard),
+        txMbps = txLinkSpeedMbps.takeIf { it > 0 },
+        rxMbps = rxLinkSpeedMbps.takeIf { it > 0 },
     )
 }
 
@@ -40,7 +38,7 @@ internal fun ScanResult.toAccessPoint() = AccessPoint(
         ScanResult.CHANNEL_WIDTH_320MHZ -> 320
         else -> 20
     },
-    standard = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) standardOf(wifiStandard) else WifiStandard.UNKNOWN,
+    standard = standardOf(wifiStandard),
 )
 
 /** Drops the quotes Android puts around text SSIDs. */
