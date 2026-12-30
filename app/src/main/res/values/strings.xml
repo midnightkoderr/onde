@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Onde</string>
+
+    <string name="access_location_needed">Android only shows network names and nearby access points to apps with precise location access. Onde never sends anything off your device.</string>
+    <string name="access_location_blocked">Precise location access is off for Onde. Allow it in the app settings, under Permissions.</string>
+    <string name="access_location_off">Turn on location to see network names and nearby access points.</string>
+    <string name="access_allow">Allow access</string>
+    <string name="access_open_settings">Open app settings</string>
+    <string name="access_turn_on_location">Open location settings</string>
+
+    <string name="connection_none">Not connected to Wi-Fi</string>
+    <string name="connection_signal">%1$d dBm · %2$d%%</string>
+    <string name="connection_tx">Transmit %1$d Mbps</string>
+    <string name="connection_rx">Receive %1$d Mbps</string>
+    <string name="network_name_unavailable">Network name unavailable</string>
+    <string name="network_hidden">Hidden network</string>
+    <string name="signal_dbm">%1$d dBm</string>
+    <string name="radio_channel">Channel %1$d</string>
+    <string name="radio_width">%1$d MHz</string>
+
+    <string name="scan_title">Nearby access points (%1$d)</string>
+    <string name="scan_throttled">Android allows only 4 scans every 2 minutes. For faster updates, turn off \"Wi-Fi scan throttling\" in Developer options.</string>
+    <string name="scan_refused">Android refused the last scan, so this list may be out of date.</string>
 </resources>
